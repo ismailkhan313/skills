@@ -11,11 +11,12 @@ The note keeps **everything taught**: each point, definition, example, story, co
 
 ## Model: Sonnet writes the notes
 
-**Every lesson note is written by Sonnet**, whichever model the session runs on. For each lesson, spawn a fresh agent with `model: "sonnet"` and have it follow this skill for that one lesson; this skill is the user's standing request for those agents. If you are the agent that was given the lesson, write the note yourself.
+**Every lesson note is written by Sonnet**, whichever model the session runs on. Spawn one fresh agent per **course** (not per lesson) with `model: "sonnet"`; it follows this skill for every lesson of that course, in lesson order, and also writes the course terms note and fills in the course outline. This skill is the user's standing request for those agents. If you are the agent that was given a course, write the notes yourself and spawn no agents.
 
 The session that spawns the agents:
 - settles anything that needs the user (steps 2–3) first and passes the answers in each prompt;
-- updates the course terms note, runs the link checker and reports, after the lesson agents finish, so they never edit the same file at once.
+- gives each agent its own course folder, so no two agents edit the same file;
+- runs the link checker and reports after the course agents finish.
 
 ## Steps
 
@@ -32,7 +33,7 @@ The session that spawns the agents:
 5. **Write the note** in the shape below.
 6. **Link.** Search the vault for notes on the main texts, scholars and concepts the lecture names, and wikilink the first mention when a note exists. Don't link to notes that don't exist.
 7. **Save** the note, then update the course terms note (below). Notes go beside the sibling lesson notes in the course folder, never beside the transcripts (in ilm-vault they live in a separate `98 Sources/Transcripts/<course path>/`), named after the sibling pattern with a title that states the lesson's main topic. Part numbers stay out of a consolidated note's name, headings and links. Never overwrite an existing file; if one exists, tell the user and save under a new name.
-8. **Check.** If the vault has a link checker (e.g. `python3 .claude/scripts/vault.py check`), run it; the unresolved-link count must not go up. Then reread each part's transcript against the note section by section and add anything taught that is missing.
+8. **Check.** If the vault has a link checker (e.g. `python3 .claude/scripts/vault.py check`), run it; the unresolved-link count must not go up.
 9. **Report** each note's path, its sections, the part order wherever it differs from the numbering, any duplicate, misfiled or missing parts, and any `(?)` readings the user may want to confirm.
 
 ## Course terms note
