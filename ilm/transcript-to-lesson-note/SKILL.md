@@ -9,6 +9,14 @@ The note is for **rereading once a year to refresh the memory**, not for exam re
 
 The note keeps **everything taught**: each point, definition, example, story, condition, difference of opinion and cited source. It drops only what carries no content: filler, repetition, small talk, technical trouble, admin and attendance. If you're unsure whether something is content, keep it.
 
+## Model: Sonnet writes the notes
+
+**Every lesson note is written by Sonnet**, whichever model the session runs on. For each lesson, spawn a fresh agent with `model: "sonnet"` and have it follow this skill for that one lesson; this skill is the user's standing request for those agents. If you are the agent that was given the lesson, write the note yourself.
+
+The session that spawns the agents:
+- settles anything that needs the user (steps 2–3) first and passes the answers in each prompt;
+- updates the course terms note, runs the link checker and reports, after the lesson agents finish, so they never edit the same file at once.
+
 ## Steps
 
 1. **Read the project rules.** In a vault with a `CLAUDE.md`/`README.md`, read them first; they decide links, frontmatter, folders and callouts, and override the defaults here.
