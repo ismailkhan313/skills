@@ -1,6 +1,6 @@
 ---
 name: notes-to-binder
-description: Typeset an ilm-vault course (its course outline plus lesson notes) as a minimal, printable PDF for the user's ring binder, with cover, contents, one section per lesson, styled callouts and Arabic, using the binder template in ~/Workspace/publishing-engine. The PDF goes to ~/Workspace/publications/binder/. Use when asked to print, typeset, publish, make a PDF of, or "binder" a course's notes or some of its lessons from ilm-vault.
+description: Typeset an ilm-vault course (its course outline plus lesson notes) as a minimal, printable PDF for the user's ring binder, with cover, contents, one section per lesson, styled callouts and Arabic, using the binder template in ~/Workspace/publishing-engine. The PDF is saved with a versioned name in ~/Workspace/publications/binder/. Use when asked to print, typeset, publish, make a PDF of, or "binder" a course's notes or some of its lessons from ilm-vault.
 ---
 
 # Notes to binder
@@ -29,12 +29,22 @@ Never edit the vault notes to make a build work. Fix the engine, or report the n
 3. **Build** from the engine folder:
 
    ```
-   make binder COURSE="<course folder>"                 # whole course
-   make binder COURSE="<course folder>" LESSONS=1,4-6   # some lessons
+   make binder COURSE="<course folder>"                 # whole course: a versioned publication
+   make binder COURSE="<course folder>" LESSONS=1,4-6   # chosen lessons: an unversioned draft
    python3 scripts/binder.py "<course folder>" --duplex # double-sided printing
    ```
 
-   `--duplex` alternates the 1.5″ punch margin between left and right pages. The default suits single-sided printing. A different destination takes `-o <path>`.
+   `--duplex` alternates the 1.5″ punch margin between left and right pages. The default suits single-sided printing.
+
+   **Naming** (full standard in `~/Workspace/publications/NAMING.md`):
+   - A whole course is saved as `<Course> - <Institute> - <Term> - v<N>.pdf` in `publications/binder/`, for example `Logic - WISE University - Fall 2025 - v1.pdf`.
+   - The version goes up only when the outline, a lesson note, or the template or script has changed. Building the same sources again prints "unchanged since vN" and makes no file. Tell the user which happened.
+   - Chosen lessons are a draft, saved in `publications/binder/drafts/` with "Lessons 1-3 - draft" in the name, and overwritten each time.
+   - The version and date are printed at the foot of the cover.
+   - `-o <path>` writes exactly there and skips versioning. Use it only for tests, and send those to the scratchpad.
+   - Only the latest version of each course is kept: a new version deletes the one it replaces (the user doesn't keep old printings). Say which file was replaced.
+   - Never rename, delete or edit the PDFs or `versions.json` in `publications/binder/` by hand.
+
 4. **Look at it.** Render a few pages to PNG in the scratchpad and view them:
 
    ```
@@ -46,10 +56,23 @@ Never edit the vault notes to make a build work. Fix the engine, or report the n
    - Arabic shapes correctly and runs right to left;
    - no raw markup like `[!term]`, `<br>` or `\` shows.
 5. **Report:**
-   - the PDF path and its page count;
+   - the PDF path (with its version, or "unchanged") and its page count;
    - which lessons are included;
    - the blank cover fields;
    - anything that rendered badly, with the note it came from.
+
+## What goes into the binder
+
+A whole-course build prints, in this order:
+
+1. Cover, from the outline's frontmatter, and the contents.
+2. "About the course", only when the outline's text before its first `##` is longer than 120 words. A shorter one is printed on the cover instead.
+3. Course-level notes named `00-1 …`, `00-3 …` (recommended readings, course summary), each as its own section.
+4. The lessons, `NN <Title>.md`.
+5. The terms note `00-2 … - Terms.md`, as a glossary headed "Terms", grouped by lesson.
+6. The outline's `## Recordings` section, as "Notes on the recordings".
+
+A chosen-lessons draft prints only the cover, contents and those lessons. Every section is listed in the contents. If the user asks why something is missing, check that its file name starts with `00-` or two digits and a space.
 
 ## What the template handles
 
