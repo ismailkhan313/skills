@@ -36,6 +36,14 @@ The session that spawns the agents:
 8. **Check.** If the vault has a link checker (e.g. `python3 .claude/scripts/vault.py check`), run it; the unresolved-link count must not go up.
 9. **Report** each note's path, its sections, the part order wherever it differs from the numbering, any duplicate, misfiled or missing parts, and any `(?)` readings the user may want to confirm.
 
+## Course outline: complete it when the notes are done
+
+As soon as a course's lesson notes are all written (none missing for lack of a transcript), finish its `course-outline` in the same
+run: fill `instructor`, `matn`, `author`, `lessons`, `institute` and the description from what the lectures state (leave a field blank
+rather than guess), list the lessons, and set `completion_date` to the day the last note was written. A course with a missing lesson
+stays open: no `completion_date`, and say why in its Recordings section. Do not leave a "Course outline stub" line behind.
+The `01 Indexes/Course Outlines.base` index is a live query, so it needs no edit.
+
 ## Course terms note
 
 Each course also has one separate terms note beside its lesson notes (`type: index`, e.g. `00-2 <Course> - Terms.md`), created if missing and updated whenever lesson notes change. Under one heading per lesson, linked to that lesson note, list every `[!term]` callout in the order taught: the title and its definition, copied from the callout. A term taught in two lessons appears under both. The callouts stay in the lesson notes.
