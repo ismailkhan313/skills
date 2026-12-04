@@ -11,12 +11,58 @@ The note keeps **everything taught**: each point, definition, example, story, co
 
 ## Model: Sonnet writes the notes
 
+(This section's "one agent per course" is superseded by the one-agent-per-lesson batches in "Full extraction" above.)
+
 **Every lesson note is written by Sonnet**, whichever model the session runs on. Spawn one fresh agent per **course** (not per lesson) with `model: "sonnet"`; it follows this skill for every lesson of that course, in lesson order, and also writes the course terms note and fills in the course outline. This skill is the user's standing request for those agents. If you are the agent that was given a course, write the notes yourself and spawn no agents.
 
 The session that spawns the agents:
 - settles anything that needs the user (steps 2–3) first and passes the answers in each prompt;
 - gives each agent its own course folder, so no two agents edit the same file;
 - runs the link checker and reports after the course agents finish.
+
+## Full extraction: read everything, keep everything on-topic
+
+The note is a **full extraction, not a summary**. Everything the teacher says that is tied to the course, the source text, or
+ancillary information about them (background, history, stories, examples, asides that explain a point, answers to questions on the
+material, scholars and books cited) goes into the note. Only speech with no bearing on the material is left out: greetings,
+filler, repetition, technical trouble, admin, jokes and chatter unrelated to what is being taught. If in doubt, keep it.
+
+- **Read every word of every part of the lesson, in full, through the chunk reader.** Use
+  `python3 -I ~/.claude/skills/transcript-to-lesson-note/scripts/read_chunk.py "<file>"` (prints the chunk count) and then
+  `... read_chunk.py "<file>" N` for N = 1, 2, … to the last chunk. Read the chunks in order and write the note as you go, so
+  nothing is dropped from memory. Never use `head`, `cut`, `grep`, `Read` with a limit, or your own script to read a transcript.
+  Every chunk served is logged. Before finishing, run
+  `python3 -I ~/.claude/skills/transcript-to-lesson-note/scripts/coverage.py "<note>" "<transcript1>" "<transcript2>" …`;
+  it must print `COVERAGE: FULL`, or the lesson is not done (go back and read the missing chunks, then add what they teach).
+- **Length follows the content.** Do not shrink to a target size. A long lecture of teaching yields a long note; most of a
+  course's transcript words are expected to survive as note content except filler and repetition.
+- **One agent per lesson, in small batches.** The session spawns a Sonnet agent for each lesson (all parts of that lesson), about
+  five at a time, and starts the next batch only after the previous one passes `coverage.py` and a spot check of the notes. The
+  lesson agent writes only its own lesson note; the session (or one agent) then builds the terms note and outline from the
+  finished notes. A short course (under about 40,000 transcript words) may be one agent.
+- **Write as you read.** After every chunk or two, add what it taught to a draft, so early chunks are not forgotten by the end;
+  never read the whole lesson first and write at the end.
+- **Dropped material goes in its own note, never in the lesson note.** Each course has `00-3 <Course> - Dropped Material.md`
+  (`type: index`, beside the terms note), one heading per lesson linked to its note, listing what was left out as short lines
+  grouped by kind (filler, repetition, greetings/boilerplate, technical trouble, admin, unrelated talk), each line quoting a few
+  words so it can be found. A lesson agent writes its list to a scratch file; the session assembles the course note. Nothing
+  that teaches the course may appear there; if it would, it belongs in the lesson note.
+- **Flag and check thin lessons.** A lesson whose note is under 70% of the transcript's words is flagged. After its batch, a separate
+  agent (not the one that wrote it) reads every chunk of that lesson's transcript, lists each teaching point, and adds to the note
+  whatever is missing; it reports how many omissions it found. Lessons at 70% or more need no check.
+- **Arabic from memory is allowed** (the user's decision, 2026-12-03) for Qur'an verses, hadith and well-known texts the teacher cites,
+  when you are confident of the wording; otherwise give the sense in English and mark `(?)`. Never invent Arabic.
+- **Report coverage honestly.** Every agent's final report states, per lesson, that it read the whole transcript (and the
+  transcript's word count against the note's), and names any lesson it did not read fully. A lesson not fully read is not done:
+  it is not counted as written, and the course is not marked completed.
+
+## Lesson log
+
+`99 Meta/Lesson Note Log.md` tracks every course and, for redone courses, every lesson (transcript words, note words, coverage,
+date). It is built by `scripts/log.py`. **Update it after each lesson and each course:**
+`python3 -I ~/.claude/skills/transcript-to-lesson-note/scripts/log.py record "<course path under the vault>" <N> "<note>" "<transcript files>"`
+(this re-checks coverage and refreshes the log), and `log.py method "<course path>" "<text>"` to set a course's method (`full`
+once all its lessons pass, otherwise e.g. `redo in progress`). Read the log before starting a course to see where it stands.
 
 ## Steps
 
@@ -38,11 +84,21 @@ The session that spawns the agents:
 
 ## Course outline: complete it when the notes are done
 
-As soon as a course's lesson notes are all written (none missing for lack of a transcript), finish its `course-outline` in the same
+As soon as the notes for every lesson that is available are written, finish the course's `course-outline` in the same
 run: fill `instructor`, `matn`, `author`, `lessons`, `institute` and the description from what the lectures state (leave a field blank
-rather than guess), list the lessons, and set `completion_date` to the day the last note was written. A course with a missing lesson
-stays open: no `completion_date`, and say why in its Recordings section. Do not leave a "Course outline stub" line behind.
+rather than guess), list the lessons, and set `completion_date` to the day the last note was written. We work with what is available:
+- **Not available** (no recording, private or removed video, no access, or the teacher never taught it): there is nothing to be done.
+  Complete the course anyway and list the gap in the outline's Recordings section.
+- **Needs a redo** (a transcript that is garbled, looped or hallucinated, so its note cannot be written or trusted): leave the course
+  open, with no `completion_date`, and say which recordings need re-transcribing in its Recordings section and in `TODO.md`.
+Do not leave a "Course outline stub" line behind.
 The `01 Indexes/Course Outlines.base` index is a live query, so it needs no edit.
+
+**Every time a course is marked completed** (a `completion_date` is set), also update the course's row in
+`01 Indexes/SeekersGuidance Islamic Studies Levels.md` in the same run, if the course is listed there (match by title or Academy id):
+set its Status to `✅ Completed`, put `[[<the course outline's filename>]]` in the outline column, clear any "not done" or
+"notes deleted" remark, and adjust that level's counts in the Progress tables (✅ up, ⬜ or 📝 down; recompute the Total row).
+If the course is not on that page, say so in the report. A course left open (a recording that needs re-transcribing) is not marked completed there.
 
 ## Course terms note
 
