@@ -11,7 +11,7 @@ Each stage writes its own file and ends only when `scripts/check.py` prints `COM
 
 ## Where files go (ilm-vault)
 
-- **Source poem:** `98 Sources/Poetry/<Poet>/<English title> (<Arabic title>).md`. The Arabic title is the poem's first hemistich, as the site gives it; the English title is a short rendering of its opening (`Say Allah and Leave Existence`). The same `English (Arabic)` form is the note's `title` and H1.
+- **Source poem:** `03 Islamic Studies/Poetry/<Poet>/<English title> (<Arabic title>).md`. The Arabic title is the poem's first hemistich, as the site gives it; the English title is a short rendering of its opening (`Say Allah and Leave Existence`). The same `English (Arabic)` form is the note's `title` and H1.
 - **Work and draft:** `03 Islamic Studies/Poetry/<Poet> (<Source>)/<English title>/`, holding `parse.json`, `gloss.json` and `<English title> - Interlinear.md`.
 
 **No line starts with Arabic.** The vault's CSS sets a line's direction from its first letter, so outside an `[!arabic]` or `[!quote]` callout or a table cell, every paragraph, list item and heading begins with a Latin letter: lead with the transliteration, then the Arabic (`- **mumsik** (مُمْسِكُ): …`). The checks flag any line that breaks this.
