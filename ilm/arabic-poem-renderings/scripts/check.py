@@ -97,6 +97,14 @@ def check_renderings(ns, text):
         for i, l in enumerate(blines[:-1]):
             if re.search(r"\s\^[a-z]\d+$", l) and blines[i + 1].strip():
                 gaps.append(f"Rendering {letter}: block id '{l.split()[-1]}' is not followed by a blank line, so Obsidian shows it as text")
+        if letter == "E":
+            for l in blines:
+                if re.search(r"\s\^e\d+$", l) and not re.match(r"^\*\*\d+\. .+\*\* \^e\d+$", l):
+                    gaps.append(f"Rendering E: verse line '{l[:40]}…' must be one bold line: **N. text** ^eN")
+            ids = [i for i, l in enumerate(blines) if re.search(r"\s\^e\d+$", l)]
+            for i in ids:
+                if i > 0 and blines[i - 1].strip() and not blines[i - 1].startswith("*"):
+                    gaps.append(f"Rendering E: verse {blines[i].split()[-1]} is broken over two lines; make it one line")
         if not re.search(r"^### Liberties\s*$", body, flags=re.M):
             gaps.append(f"Rendering {letter}: no '### Liberties' section")
     return gaps, rs
