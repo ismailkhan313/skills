@@ -4,7 +4,7 @@
   check.py source <poem.md>                      list the verses and words the source holds; flag lines starting with Arabic
   check.py parse  <poem.md> <parse.json>         stage 1: every word of every verse parsed, in order
   check.py gloss  <parse.json> <gloss.json>      stage 2: every candidate term resolved (insider or compendium source), every verse read
-  check.py draft  <parse.json> <draft.md>        stage 3: a full Literal translation section, then every verse with its rows and Literal line
+  check.py draft  <parse.json> <translation.md>  stage 3: Literal translation, Word by word (every verse with its rows and Literal line), Open questions
 
 Exit code 0 = complete; 1 = gaps (listed); 2 = usage or unreadable input.
 """
@@ -149,21 +149,24 @@ def check_gloss(parse, gloss):
 
 def check_draft(parse, text):
     gaps = []
-    m = re.search(r"^## Literal translation\s*$(.*?)^## Verse ", text, flags=re.M | re.S)
+    m = re.search(r"^## Literal translation\s*$(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
     if not m:
-        gaps.append("no '## Literal translation' section before the verse sections")
+        gaps.append("no '## Literal translation' section")
     else:
         numbered = {int(x) for x in re.findall(r"^(\d+)\.\s+\S", m.group(1), flags=re.M)}
         for v in parse["verses"]:
             if v["n"] not in numbered:
                 gaps.append(f"Literal translation: no line {v['n']}.")
-    sections = re.split(r"^## Verse (\d+)\s*$", text, flags=re.M)
+    if not re.search(r"^## Open questions\s*$", text, flags=re.M):
+        gaps.append("no '## Open questions' section")
+    study = re.search(r"^## Word by word\s*$(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
+    sections = re.split(r"^### Verse (\d+)\s*$", study.group(1) if study else "", flags=re.M)
     found = {int(sections[i]): sections[i + 1] for i in range(1, len(sections) - 1, 2)}
     for v in parse["verses"]:
         n = v["n"]
         body = found.get(n)
         if body is None:
-            gaps.append(f"verse {n}: no '## Verse {n}' section")
+            gaps.append(f"verse {n}: no '### Verse {n}' section under '## Word by word'")
             continue
         rows = [l for l in body.splitlines() if re.match(r"^\|\s*\d+\s*\|", l)]
         if len(rows) != len(v["words"]):
@@ -196,7 +199,7 @@ def main(argv):
     else:
         with open(argv[3], encoding="utf-8") as f:
             text = f.read()
-            gaps = check_draft(load_json(argv[2]), text) + rtl_lines(text, "draft")
+            gaps = check_draft(load_json(argv[2]), text) + rtl_lines(text, "translation note")
     for g in gaps:
         print(g)
     print("COMPLETE" if not gaps else f"{len(gaps)} gap(s)")

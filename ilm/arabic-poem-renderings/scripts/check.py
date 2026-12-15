@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check stages 4–5 of the poem translation pipeline.
 
-  check.py renderings <parse.json> <renderings.md>             stage 4: renderings A–E present (more allowed), each covers every verse, has Liberties
-  check.py audit <parse.json> <renderings.md> <audit.md>       stage 5: one audit row per rendering per verse; every error revised
+  check.py renderings <parse.json> <translation.md>            stage 4: renderings A–E present (more allowed), each covers every verse, has Liberties
+  check.py audit <parse.json> <translation.md> <audit.json>    stage 5: one finding per rendering per verse; every error revised, every minor revised or an open question
 
 Exit code 0 = complete; 1 = gaps (listed); 2 = usage or unreadable input.
 """
@@ -110,25 +110,45 @@ def check_renderings(ns, text):
     return gaps, rs
 
 
-def check_audit(ns, rtext, atext):
-    gaps, rs = check_renderings(ns, rtext)
-    rows = re.findall(r"^\|\s*([A-Z])\s*\|\s*(\d+)\s*\|\s*(\w+)\s*\|", atext, flags=re.M)
+def check_order(text):
+    """The note reads: Profile, Literal translation, renderings, Word by word, Open questions."""
+    heads = re.findall(r"^## (Profile|Literal translation|Rendering|Word by word|Open questions)\b", text, flags=re.M)
+    order = ["Profile", "Literal translation", "Rendering", "Word by word", "Open questions"]
+    gaps = [f"no '## {h}' section" for h in order if h not in heads]
+    ranks = [order.index(h) for h in heads]
+    if ranks != sorted(ranks):
+        gaps.append(f"sections out of order; the note reads: {', '.join(order)}")
+    return gaps
+
+
+def check_audit(ns, text, audit):
+    gaps, rs = check_renderings(ns, text)
     seen = {}
-    for letter, n, verdict in rows:
-        if verdict.lower() not in VERDICTS:
-            gaps.append(f"audit row {letter} {n}: verdict '{verdict}' not ok/minor/error")
-        seen[(letter, int(n))] = verdict.lower()
+    for f in audit.get("findings", []):
+        letter, n, verdict = f.get("rendering"), f.get("verse"), f.get("verdict")
+        if verdict not in VERDICTS:
+            gaps.append(f"audit {letter} {n}: verdict '{verdict}' not ok/minor/error")
+        if not f.get("finding"):
+            gaps.append(f"audit {letter} {n}: no finding text")
+        if (letter, n) in seen:
+            gaps.append(f"audit {letter} {n}: more than one finding; merge them")
+        seen[(letter, n)] = verdict
     for letter in rs:
         for n in ns:
             if (letter, n) not in seen:
-                gaps.append(f"audit: no row for Rendering {letter} verse {n}")
-    if not re.search(r"^## Summary\s*$", atext, flags=re.M):
-        gaps.append("audit: no '## Summary' section")
-    rev = re.search(r"^## Revisions\s*$(.*)", rtext, flags=re.M | re.S)
-    logged = set(re.findall(r"^\s*[-*]?\s*([A-Z])\s+(\d+)\s*:", rev.group(1), flags=re.M)) if rev else set()
-    for (letter, n), verdict in sorted(seen.items()):
-        if verdict == "error" and (letter, str(n)) not in logged:
-            gaps.append(f"error {letter} {n} has no entry under '## Revisions' in the renderings file")
+                gaps.append(f"audit: no finding for Rendering {letter} verse {n}")
+    if not audit.get("summary"):
+        gaps.append("audit: no 'summary'")
+    revised = {(r.get("rendering"), r.get("verse")) for r in audit.get("revisions", [])}
+    q = re.search(r"^## Open questions\s*$(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
+    opened = {(l, int(n)) for l, n in re.findall(r"^- \*\*([A-Z]) (\d+)\*\*", q.group(1), flags=re.M)} if q else set()
+    if not q:
+        gaps.append("no '## Open questions' section in the translation note")
+    for key, verdict in sorted(seen.items(), key=str):
+        if verdict == "error" and key not in revised:
+            gaps.append(f"error {key[0]} {key[1]} has no entry in audit.json 'revisions'")
+        if verdict == "minor" and key not in revised and key not in opened:
+            gaps.append(f"minor {key[0]} {key[1]} is neither revised nor listed under '## Open questions' (- **{key[0]} {key[1]}** …)")
     return gaps
 
 
@@ -136,13 +156,17 @@ def main(argv):
     if len(argv) == 4 and argv[1] == "renderings":
         text = read(argv[3])
         gaps, _ = check_renderings(verses(argv[2]), text)
-        gaps += rtl_lines(text, "renderings")
     elif len(argv) == 5 and argv[1] == "audit":
-        rtext, atext = read(argv[3]), read(argv[4])
-        gaps = check_audit(verses(argv[2]), rtext, atext) + rtl_lines(rtext, "renderings") + rtl_lines(atext, "audit")
+        text = read(argv[3])
+        try:
+            audit = json.loads(read(argv[4]))
+        except json.JSONDecodeError as e:
+            die(f"{argv[4]}: {e}")
+        gaps = check_audit(verses(argv[2]), text, audit)
     else:
         print(__doc__)
         return 2
+    gaps += check_order(text) + rtl_lines(text, "translation note")
     for g in gaps:
         print(g)
     print("COMPLETE" if not gaps else f"{len(gaps)} gap(s)")

@@ -5,14 +5,16 @@ description: Turn a classical Arabic poem (a qasida, Sufi verse, a diwan poem) i
 
 # Arabic poem → literal interlinear draft
 
-Stages 1–3 of a five-stage translation pipeline. Stages 4 (poetic renderings) and 5 (fidelity audit against the parse) are not part of this skill; the files written here are their inputs, so keep them complete.
+Stages 1–3 of a five-stage translation pipeline. Stages 4 (poetic renderings) and 5 (fidelity audit against the parse) belong to `arabic-poem-renderings`; what is written here is their input, so keep it complete.
 
-Each stage writes its own file and ends only when `scripts/check.py` prints `COMPLETE` for it. The schemas and the draft's layout are in [references/formats.md](references/formats.md): read it before stage 1.
+**One note per poem.** Everything the user reads goes in a single note, `<English title> - Translation.md`: this skill creates it, and `arabic-poem-renderings` adds the renderings to it. The parse, gloss and audit are JSON working files beside it. Never make a second translation note for a poem.
+
+Each stage ends only when `scripts/check.py` prints `COMPLETE` for it. The schemas and the note's layout are in [references/formats.md](references/formats.md): read it before stage 1.
 
 ## Where files go (ilm-vault)
 
 - **Source poem:** `03 Islamic Studies/Poetry/<Poet>/<English title> (<Arabic title>).md`. The Arabic title is the poem's first hemistich, as the site gives it; the English title is a short rendering of its opening (`Say Allah and Leave Existence`). The same `English (Arabic)` form is the note's `title` and H1.
-- **Work and draft:** `03 Islamic Studies/Poetry/<Poet>/<English title>/`, holding `parse.json`, `gloss.json` and `<English title> - Interlinear.md`.
+- **Translation:** `03 Islamic Studies/Poetry/<Poet>/<English title>/`, holding `<English title> - Translation.md`, `parse.json` and `gloss.json` (stage 5 adds `audit.json`).
 
 **No line starts with Arabic.** The vault's CSS sets a line's direction from its first letter, so outside an `[!arabic]` or `[!quote]` callout or a table cell, every paragraph, list item and heading begins with a Latin letter: lead with the transliteration, then the Arabic (`- **mumsik** (مُمْسِكُ): …`). The checks flag any line that breaks this.
 
@@ -24,7 +26,7 @@ The user pastes a whole web page. Keep only the poem and its metadata: title, po
 
 Write the source file in the shape of the existing ones (see the folder's other poems; the first is `Say Allah and Leave Existence (الله قل وذر الوجود وما حوى).md`). Each verse is one line in the `> [!arabic]` callout, `> N. sadr … ajuz`, with ` … ` between the two hemistichs. Copy the text **exactly**, its partial vowelling and slips included, and list every suspected slip under `## Text notes`. The parse corrects readings; the source keeps the witness.
 
-**Check the attestation, and look for commentaries.** Web anthologies like aldiwan.net give no sources and can misattribute a poem or cut it short; and a Sufi poem is often quoted and glossed by later masters, whose readings are the best material for the commentary rendering (Rendering D in `arabic-poem-renderings`). Search four places for the first hemistich and one later verse:
+**Check the attestation, and look for commentaries.** Web anthologies like aldiwan.net give no sources and can misattribute a poem or cut it short; and a Sufi poem is often quoted and glossed by later masters, whose readings are the best material for the commentary rendering (Rendering E in `arabic-poem-renderings`). Search four places for the first hemistich and one later verse:
 - **Shamela**: `shamela_find`, keywords of four or five words each, no `book_queries`.
 - **The marifah-wiki raw copies**: grep `~/Workspace/ilm-wiki/marifah-wiki/raw/*.md` for a distinctive phrase.
 - **The Calibre library**: `calibre-lookup`'s `library` command with the Arabic phrases and an English rendering of the opening ("leave existence"), then read the hits' pages. English translations of Shadhili and Darqawi texts often quote such verses.
@@ -61,9 +63,13 @@ Then judge `fits_context` for each term (`yes`, `partly`, `no`, with a one-line 
 
 Done when `check.py gloss parse.json gloss.json` prints `COMPLETE`: every candidate term glossed and cited or marked uncited, every verse read.
 
-## Stage 3: interlinear draft → `<title> - Interlinear.md`
+## Stage 3: interlinear draft → `<English title> - Translation.md`
 
-Open the draft with a `## Literal translation` section: the whole poem's literal lines, one numbered line per verse, for reading straight through. It keeps the `[ ]` supplied words and drops the `{ }` layers and the `/` alternatives (take the first reading). Then write one `## Verse N` section per verse, in the layout in [references/formats.md](references/formats.md): the Arabic as you read it (vocalized), a word table in Arabic order, a `**Literal:**` line, and the verse's layers. The literal line is hyper-literal: Arabic word order kept wherever English can still be parsed, fronting and inversion marked, every word accounted for. Beauty belongs to stage 4.
+Create the note with `stage: 3-interlinear` and three sections, in this order. If the note already exists, replace only these sections and leave its renderings as they are.
+
+**`## Literal translation`**: the whole poem's literal lines, one numbered line per verse, for reading straight through. It keeps the `[ ]` supplied words and drops the `{ }` layers and the `/` alternatives (take the first reading).
+
+**`## Word by word`**: the sources and conventions, then one `### Verse N` section per verse, in the layout in [references/formats.md](references/formats.md): the Arabic as you read it (vocalized), a word table in Arabic order, a `**Literal:**` line, and the verse's layers. The literal line is hyper-literal: Arabic word order kept wherever English can still be parsed, fronting and inversion marked, every word accounted for. Beauty belongs to stage 4.
 
 Brackets carry the layers:
 - `[ ]` words English needs that the Arabic leaves implicit
@@ -71,8 +77,10 @@ Brackets carry the layers:
 - `/` alternatives the parse kept open
 - `(?)` an uncertain reading
 
-Done when `check.py draft parse.json <draft.md>` prints `COMPLETE`.
+**`## Open questions`**: what is left for the user to settle, one bullet each: every `(?)`, every term judged `partly`, every `uncited` term, and every source slip that changed the reading, with its verse. Write "None." if there are none.
+
+Done when `check.py draft parse.json <translation.md>` prints `COMPLETE`.
 
 ## Report
 
-Give the paths of the three files, then list for the user to settle: every `(?)`, every `uncited` term, every term judged `partly`, and every text-note slip that changed the reading.
+Give the path of the translation note, then its open questions.

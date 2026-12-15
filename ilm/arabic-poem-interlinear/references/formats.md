@@ -66,7 +66,9 @@
 - `words` are `i` values from the same verse; a phrase term (لسان الحال) lists all its words.
 - `status` is `cited` or `uncited`; an uncited term explains its reading in `note`.
 
-## The interlinear draft
+## The translation note
+
+The note reads: Profile, Literal translation, Renderings A–E, Word by word, Open questions. Stage 3 writes the literal translation, the word by word and the open questions; stage 4 adds the profile above the literal translation and the renderings below it. `stage` moves from `3-interlinear` to `4-renderings` to `5-audited`.
 
 ```markdown
 ---
@@ -81,18 +83,22 @@ tags:
   - personalities/<poet-tag>
 ---
 
-# <English title> (<Arabic title>) — literal interlinear draft
+# <English title> (<Arabic title>) — translation
 
-Source: [[<English title> (<Arabic title>)]]. Meter <meter>, rhyme <letter>, <n> verses. Parse: `parse.json`; gloss: `gloss.json` (same folder).
-
-Conventions: [ ] supplied for English · { } technical sense · / alternatives · (?) uncertain
+Source: [[<English title> (<Arabic title>)]]. Meter <meter>, rhyme <letter>, <n> verses. Working files in this folder: `parse.json`, `gloss.json`.
 
 ## Literal translation
 
 1. "Allah" — say! and leave existence and what it contained, if you are seeking the reaching of perfection.
 2. …
 
-## Verse 1
+## Word by word
+
+Sources: <where the technical senses and word senses come from>
+
+Conventions: [ ] supplied for English · { } technical sense · / alternatives · (?) uncertain
+
+### Verse 1
 
 > [!arabic]
 > اللهَ قُلْ وَذَرِ الوُجُودَ وَما حَوَى … إِنْ كُنْتَ مُرْتاداً بُلُوغَ كَمالِ
@@ -107,6 +113,10 @@ Conventions: [ ] supplied for English · { } technical sense · / alternatives �
 **Layers:**
 - **al-wujud** (الوجود): {all that exists other than God}. Sources: … (insider)
 - **Syntax:** …
+
+## Open questions
+
+- <verse, the wording in question, what there is to settle>
 ```
 
 - The table has exactly one row per parsed word, numbered by `i`, in Arabic order.
