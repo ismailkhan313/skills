@@ -3,7 +3,7 @@
 
   tashkeel.py list <file or folder>...    JSON: {file: {line number: line}} still to vocalise
   tashkeel.py apply <vocalised.json> --model NAME [--in-place]
-      input: {"<file>": {"lines": {"<n>": "vocalised line"}, "notes": ["Line 3: doubtful ..."]}}
+      input: {"<file>": {"lines": {"<n>": "vocalised line"}}}
 
 Lines are those of the [!arabic] callouts if the file has any, else every line with Arabic
 outside frontmatter and code. apply refuses a file if any character other than an added
@@ -117,8 +117,6 @@ def main():
         text = "\n".join(lines)
         stamp = f"tashkeel: added by {a.model}, {datetime.date.today()}, unreviewed"
         text = re.sub(r"\A---\n(.*?)\n---\n", lambda m: f"---\n{m.group(1)}\n{stamp}\n---\n", text, count=1, flags=re.S)
-        if entry.get("notes"):
-            text = text.rstrip() + "\n\n## Tashkeel notes\n\n" + "".join(f"- {n}\n" for n in entry["notes"])
         if a.in_place:
             kept = "".join(l + "\n" if l.startswith(">") else f"> {l}\n" for l in old.values())
             text = text.rstrip() + f"\n\n{ORIGINAL}\n{kept}"
