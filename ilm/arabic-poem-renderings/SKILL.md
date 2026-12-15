@@ -5,7 +5,7 @@ description: Turn the literal interlinear draft of a classical Arabic poem (made
 
 # Interlinear draft → verse renderings → fidelity audit
 
-Stages 4 and 5 of the five-stage pipeline. They start from the poem's work folder, `03 Islamic Studies/Poetry/<Poet> (<Source>)/<English title>/`, which must already hold `parse.json`, `gloss.json` and `<English title> - Interlinear.md` that pass `arabic-poem-interlinear`'s checks. If they don't, run that skill first.
+Stages 4 and 5 of the five-stage pipeline. They start from the poem's work folder, `03 Islamic Studies/Poetry/<Poet>/<English title>/`, which must already hold `parse.json`, `gloss.json` and `<English title> - Interlinear.md` that pass `arabic-poem-interlinear`'s checks. If they don't, run that skill first.
 
 Each stage writes one file in that folder and ends when `scripts/check.py` prints `COMPLETE`.
 

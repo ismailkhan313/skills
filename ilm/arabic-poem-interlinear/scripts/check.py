@@ -67,6 +67,9 @@ def read_source(path):
     verses = []
     with open(path, encoding="utf-8") as f:
         for line in f:
+            # poet-to-vault keeps the unvocalised site text below this line; it is not a second poem.
+            if line.startswith("> [!quote]- Text as given by the source"):
+                break
             m = VERSE.match(line.rstrip("\n"))
             if not m:
                 continue
